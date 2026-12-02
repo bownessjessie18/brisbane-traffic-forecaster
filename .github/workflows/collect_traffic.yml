@@ -1,0 +1,26 @@
+name: Collect Brisbane Traffic
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install requests pandas pyarrow
+      - run: python fetch_traffic.py
+      - name: Commit new data
+        run: |
+          git config user.name "Traffic Bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add data/raw/
+          git commit -m "Add traffic snapshot" || exit 0
+          git push
